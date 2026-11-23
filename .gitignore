@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+cache/
+runs/
+logs/
+smoke_cache/
+smoke_runs/
+*.pt
+*.pth
+*.npz

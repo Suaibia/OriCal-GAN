@@ -1,0 +1,11 @@
+# Install PyTorch FIRST with the command from https://pytorch.org/get-started/locally/
+# (pick your OS + CUDA version), then:  pip install -r requirements.txt
+numpy
+scipy
+scikit-learn
+scikit-image
+opencv-python
+pandas
+matplotlib
+transformers>=4.30
+pytorch-fid
