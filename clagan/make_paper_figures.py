@@ -133,7 +133,7 @@ def concept_figure(cache, path, ori=1141, sym=8, k=2):
             for s in ax.spines.values():
                 s.set_edgecolor("#2563eb" if kk == k else "#d1d5db")
                 s.set_linewidth(2 if kk == k else .6)
-            ax.set_title(f"$T_{kk}x$ ({names[kk]})", fontsize=6.5, pad=2)
+            ax.set_title(f"$T_{kk + 1}x$ ({names[kk]})", fontsize=6.5, pad=2)
         fig.text(.02, (.905 if r == 0 else .47), title, fontsize=8, weight="bold", ha="left")
         ax = fig.add_subplot(gs[r, 5])
         x = np.arange(4)
@@ -146,7 +146,7 @@ def concept_figure(cache, path, ori=1141, sym=8, k=2):
                     color="white" if inside else "#1f2937")
         ax.set_xticks(x); ax.set_xticklabels(names, fontsize=6.5)
         ax.set_ylim(0, 1.12); ax.set_yticks([0, .5, 1]); ax.tick_params(labelsize=6.5)
-        ax.set_title(f"targets for the rotated copy $T_{k}x$", fontsize=7, pad=2)
+        ax.set_title(f"targets for the rotated copy $T_{k + 1}x$", fontsize=7, pad=2)
         for s in ["top", "right"]:
             ax.spines[s].set_visible(False)
         if r == 1:

@@ -69,10 +69,12 @@ class CA_NET(nn.Module):
         self.fc = nn.Linear(t_dim, c_dim * 4, bias=True)
         self.glu = GLU()
 
-    def forward(self, t):
+    def forward(self, t, eps=None):
+        """eps: conditioning noise (B, c_dim); drawn from the global generator when not given (training)."""
         x = self.glu(self.fc(t))
         mu, logvar = x[:, :self.c_dim], x[:, self.c_dim:]
-        c = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)
+        eps = torch.randn_like(mu) if eps is None else eps
+        c = mu + eps * torch.exp(0.5 * logvar)
         return c, mu, logvar
 
 
@@ -101,8 +103,8 @@ class Generator(nn.Module):
         self.up2 = up_block(ngf, ngf // 2)
         self.img2 = nn.Sequential(conv3x3(ngf // 2, 3), nn.Tanh())
 
-    def forward(self, z, t):
-        c, mu, logvar = self.ca(t)
+    def forward(self, z, t, eps=None):
+        c, mu, logvar = self.ca(t, eps)
         h = self.fc(torch.cat((c, z), 1)).view(-1, self.c0, 4, 4)
         h1 = self.up1(h)
         x1 = self.img1(h1)

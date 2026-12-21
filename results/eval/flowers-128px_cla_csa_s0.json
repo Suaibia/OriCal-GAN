@@ -1,0 +1,37 @@
+{
+ "run": "runs\\flowers-128px_cla_csa_s0",
+ "n_gen": 11550,
+ "imsize": 128,
+ "n_draws": 1,
+ "FID": 50.22224404770034,
+ "KIDx1e3": 22.310088642265562,
+ "RotLeak": 0.440625,
+ "RotLeak_real": 0.45999999999999996,
+ "RotLeak_gap": -0.019374999999999976,
+ "RotLeak_sym": 0.458125,
+ "RotLeak_sym_real": 0.3760144927536232,
+ "RotLeak_sym_gap": 0.08211050724637681,
+ "SSIM": 0.10720817541315872,
+ "Div": 0.23507471211614284,
+ "CLIPscore": 29.515514373779297,
+ "Rprec": 0.10715323856836835,
+ "draws": [
+  {
+   "FID": 50.22224404770034,
+   "KIDx1e3": 22.310088642265562,
+   "RotLeak": 0.440625,
+   "RotLeak_real": 0.45999999999999996,
+   "RotLeak_gap": -0.019374999999999976,
+   "RotLeak_sym": 0.458125,
+   "RotLeak_sym_real": 0.3760144927536232,
+   "RotLeak_sym_gap": 0.08211050724637681,
+   "SSIM": 0.10720817541315872,
+   "Div": 0.23507471211614284,
+   "CLIPscore": 29.515514373779297,
+   "Rprec": 0.10715323856836835,
+   "Rprec_sampled": 0.10588744588744589
+  }
+ ],
+ "Rprec_sampled": 0.10588744588744589,
+ "Rprec_rule": "exact expectation over 99 distractors with a different text"
+}

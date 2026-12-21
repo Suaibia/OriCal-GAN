@@ -31,12 +31,9 @@ function Grid($dataset, $variants, $seeds, $extra) {
 switch ($Stage) {
     0 { python -m clagan.smoke_test 2>&1 | Tee-Object -FilePath $log }
     1 {
-        # adds RotLeak / RotLeak_gap / RotLeak_sym_gap to every finished run (same 2000 captions as before)
-        Get-ChildItem runs -Directory | Where-Object { Test-Path "$($_.FullName)\eval.json" } | ForEach-Object {
-            Write-Host ">>> leakage: $($_.Name)"
-            python -m clagan.evaluate $_.FullName --max-gen 2000 --leak-only 2>&1 | Tee-Object -FilePath $log -Append
-        }
-        python -m clagan.aggregate runs 2>&1 | Tee-Object -FilePath $log -Append
+        # evaluates every finished run with the paper's protocol into runs_v2 (resumable), then the tables
+        python -m clagan.reevaluate --runs runs --out runs_v2 2>&1 | Tee-Object -FilePath $log -Append
+        python -m clagan.aggregate runs_v2 2>&1 | Tee-Object -FilePath $log -Append
     }
     2 {
         # main Oxford-102 table: 5 seeds; Hou et al. discrepancy baseline; LA-Marg ablation (3 seeds)

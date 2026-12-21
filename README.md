@@ -9,7 +9,7 @@ OriCal-GAN builds on LAP-GAN (Tan et al., *Expert Systems with Applications* 296
    "(real, rotation *k*)". For rotation-symmetric content (e.g. a flower seen from above), that target cannot be
    reached and the generator learns to leak orientation cues. CLA replaces it with a rotation-marginalised
    realism term plus a KL term towards the discriminator's detached real-image rotation posterior π̂.
-   On clearly oriented images, the CLA target is the same as LAP-GAN's.
+   On clearly oriented images, the CLA target agrees with LAP-GAN's hard target.
 2. **Contrastive semantic alignment (CSA).** A symmetric InfoNCE loss (τ = 0.1) between projected
    discriminator image features and caption embeddings, used by both players.
 
@@ -26,7 +26,9 @@ clagan/
   encode_text.py            CLIP text embeddings, cached once per dataset
   models.py                 generator, label-augmented discriminators, VGG16 perceptual loss, LA / CLA / CSA losses
   train.py                  trains one variant and seed
-  evaluate.py               FID, KID, CLIP score, R-precision, SSIM, diversity, RotLeak / RotLeak_sym
+  evaluate.py               FID, KID, CLIP score, R-precision, SSIM, diversity, RotLeak / RotLeak_sym (fixed seeds)
+  reevaluate.py             evaluates every trained run with the paper's protocol into a separate folder (resumable)
+  recompute_rprec.py        exact R-precision for runs evaluated before it was added
   run_experiments.py        a grid of variants x seeds (resumable)
   aggregate.py              results_tables.md: mean +- sd and t-tests
   make_figures.py, make_paper_figures.py, make_latex_tables.py, qualitative_figure.py, rot_posterior_examples.py
@@ -113,7 +115,20 @@ Its comments give the settings for each stage: 64 px main tables, the D4 group, 
 
 ## Results
 
-`results/results_long.csv` contains every metric of every run (dataset, variant, seed). `results/results_tables.md`
+`results/results_long.csv` contains every metric of all 149 runs of the paper (dataset, variant, seed), and `results/eval/`
+the full `eval.json` of each run, including the single noise draws.
+
+Evaluation protocol: fixed seeds for the noise *z* and the conditioning augmentation, so a run always gets the same
+scores. At 64 px, 2,000 fixed test captions and the mean over three noise draws; at 128 px, every test caption once.
+R-precision is the exact probability, over all draws of 99 distractors from the test captions of other images with a
+different text, that the true caption scores highest. To evaluate finished runs this way:
+
+```
+python -m clagan.reevaluate --runs runs --out runs_v2
+python -m clagan.make_latex_tables --runs runs_v2 --out tables
+```
+
+`results/results_tables.md`
 contains the aggregated tables (mean +- sd over seeds, * = significant difference from LAP-GAN). The paper's tables
 are produced from these with `python -m clagan.make_latex_tables`.
 

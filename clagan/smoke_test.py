@@ -13,7 +13,7 @@ def run(args):
     print("\n>>> python -m " + " ".join(args), flush=True)
     r = subprocess.run([sys.executable, "-m"] + args)
     if r.returncode != 0:
-        print("\nSMOKE TEST FAILED at the step above (see the error message).")
+        print("\nSMOKE TEST FAILED at the step above. Copy the error message and send it to me.")
         sys.exit(1)
 
 
@@ -33,8 +33,7 @@ def main():
         run(["clagan.train", "--variant", v, "--rotation", "d4"] + common)
     run(["clagan.evaluate", str(out / "synth_cla_csa_s0"), "--max-gen", "60", "--no-clip", "--cache-dir", str(cache)])
     run(["clagan.evaluate", str(out / "synth-d4_cla_csa_s0"), "--max-gen", "60", "--no-clip", "--cache-dir", str(cache)])
-    run(["clagan.evaluate", str(out / "synth_disc_s0"), "--max-gen", "60", "--no-clip", "--cache-dir", str(cache),
-         "--leak-only"])
+    run(["clagan.evaluate", str(out / "synth_disc_s0"), "--max-gen", "60", "--no-clip", "--cache-dir", str(cache)])
     run(["clagan.aggregate", str(out)])
     print("\nSMOKE TEST PASSED - the code runs end to end on this machine.")
 
