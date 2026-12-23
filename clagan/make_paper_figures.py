@@ -117,7 +117,7 @@ def concept_figure(cache, path, ori=1141, sym=8, k=2):
     z = np.load(Path(cache) / "flowers" / "rotpost_test_64.npz")
     P, imgs = z["P"], z["images"]
     rows = [(ori, "(a) Oriented image", "rotation identifiable:\n$\\pi(\\cdot\\mid T_kx)$ is almost one-hot,\n"
-                                         "the hard target is attainable\nand CLA reduces to LA"),
+                                         "the hard target is attainable\nand the two targets agree"),
             (sym, "(b) Rotation-ambiguous image", "rotation not identifiable:\n$\\pi(\\cdot\\mid T_kx)$ is almost "
                                                   "uniform,\nthe hard target is unattainable;\nCLA asks for $\\hat\\pi$ "
                                                   "instead")]

@@ -9,7 +9,9 @@ OriCal-GAN builds on LAP-GAN (Tan et al., *Expert Systems with Applications* 296
    "(real, rotation *k*)". For rotation-symmetric content (e.g. a flower seen from above), that target cannot be
    reached and the generator learns to leak orientation cues. CLA replaces it with a rotation-marginalised
    realism term plus a KL term towards the discriminator's detached real-image rotation posterior π̂.
-   On clearly oriented images, the CLA target agrees with LAP-GAN's hard target.
+   On clearly oriented images, the CLA target agrees with LAP-GAN's hard target. The loss used in the main
+   experiments (`cla`) works on sigmoid outputs and only approximates the normalised loss analysed in the paper;
+   it is not exactly unbiased and slightly favours rotation-ambiguous images. `clan` is the normalised loss.
 2. **Contrastive semantic alignment (CSA).** A symmetric InfoNCE loss (τ = 0.1) between projected
    discriminator image features and caption embeddings, used by both players.
 
@@ -29,6 +31,7 @@ clagan/
   evaluate.py               FID, KID, CLIP score, R-precision, SSIM, diversity, RotLeak / RotLeak_sym (fixed seeds)
   reevaluate.py             evaluates every trained run with the paper's protocol into a separate folder (resumable)
   recompute_rprec.py        exact R-precision for runs evaluated before it was added
+  recompute_attracc.py      SymFlowers-T2I: attribute accuracy on the attributes each caption mentions
   run_experiments.py        a grid of variants x seeds (resumable)
   aggregate.py              results_tables.md: mean +- sd and t-tests
   make_figures.py, make_paper_figures.py, make_latex_tables.py, qualitative_figure.py, rot_posterior_examples.py
@@ -43,6 +46,7 @@ results/                    per-run metrics (results_long.csv) and aggregated ta
 |---|---|
 | `la` | LAP-GAN baseline: label-augmented discriminators with hard (real, *k*) generator targets |
 | `cla` | + calibrated label augmentation |
+| `clan` | CLA with the outputs normalised over all 2K classes, the exact loss of the analysis (ablation) |
 | `cla_csa` | + contrastive semantic alignment = **OriCal-GAN** |
 | `la_csa` | LAP-GAN + CSA (ablation) |
 | `marg` | rotation-marginalised realism without the KL term (ablation) |
@@ -115,7 +119,7 @@ Its comments give the settings for each stage: 64 px main tables, the D4 group, 
 
 ## Results
 
-`results/results_long.csv` contains every metric of all 149 runs of the paper (dataset, variant, seed), and `results/eval/`
+`results/results_long.csv` contains every metric of all 154 runs of the paper (dataset, variant, seed), and `results/eval/`
 the full `eval.json` of each run, including the single noise draws.
 
 Evaluation protocol: fixed seeds for the noise *z* and the conditioning augmentation, so a run always gets the same
@@ -125,7 +129,15 @@ different text, that the true caption scores highest. To evaluate finished runs 
 
 ```
 python -m clagan.reevaluate --runs runs --out runs_v2
+python -m clagan.recompute_attracc --runs runs --out runs_v2   # SymFlowers-T2I only
 python -m clagan.make_latex_tables --runs runs_v2 --out tables
+```
+
+The paper reports `AttrAcc_mentioned`; `AttrAcc` also scores attributes that the caption leaves out. The normalised-loss
+runs of the ablation (`clan`, seeds 0-4) were added after the main experiments:
+
+```
+python -m clagan.train --dataset flowers --variant clan --seed 0 --imsize 64 --ngf 32 --ndf 32 --batch-size 16 --epochs 20
 ```
 
 `results/results_tables.md`

@@ -65,7 +65,8 @@
    "FID_side": 182.84045811906913,
    "RotLeak_top": 0.9181250000000001,
    "RotLeak_top_real": 0.26687500000000003,
-   "Rprec_sampled": 0.1345
+   "Rprec_sampled": 0.1345,
+   "AttrAcc_mentioned": 0.6591753788768837
   },
   {
    "FID": 157.37541223865406,
@@ -98,7 +99,8 @@
    "FID_side": 184.7613650580031,
    "RotLeak_top": 0.9275,
    "RotLeak_top_real": 0.26687500000000003,
-   "Rprec_sampled": 0.1345
+   "Rprec_sampled": 0.1345,
+   "AttrAcc_mentioned": 0.6552487572232701
   },
   {
    "FID": 157.0686399131291,
@@ -131,9 +133,11 @@
    "FID_side": 184.00861435513644,
    "RotLeak_top": 0.9168750000000001,
    "RotLeak_top_real": 0.26687500000000003,
-   "Rprec_sampled": 0.137
+   "Rprec_sampled": 0.137,
+   "AttrAcc_mentioned": 0.6599940388725322
   }
  ],
  "Rprec_sampled": 0.13533333333333333,
- "Rprec_rule": "exact expectation over 99 distractors with a different text"
+ "Rprec_rule": "exact expectation over 99 distractors with a different text",
+ "AttrAcc_mentioned": 0.6581393916575621
 }

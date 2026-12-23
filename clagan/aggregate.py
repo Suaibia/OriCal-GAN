@@ -8,20 +8,20 @@ from pathlib import Path
 
 import numpy as np
 
-ORDER = ["nossl", "la", "disc", "marg", "cla", "la_csa", "disc_csa", "cla_csa"]
+ORDER = ["nossl", "la", "disc", "marg", "cla", "clan", "la_csa", "disc_csa", "cla_csa"]
 LABEL = {"nossl": "No rotation SSL (ablation)", "la": "LAP-GAN (replication)",
          "disc": "SSGAN-LA discrepancy loss (Hou et al.)", "marg": "LA-Marg (ablation)",
-         "cla": "CLA (ours, i)", "la_csa": "LA + CSA (ablation)", "disc_csa": "Discrepancy + CSA (baseline)",
+         "cla": "CLA (ours, i)", "clan": "CLA, normalised outputs (ablation)", "la_csa": "LA + CSA (ablation)", "disc_csa": "Discrepancy + CSA (baseline)",
          "cla_csa": "OriCal-GAN (ours, i+ii)"}
 LOWER = {"FID", "KIDx1e3", "FID_top", "FID_side", "RotLeak_top", "RotLeak_gap", "RotLeak_sym_gap"}
 METRICS = ["FID", "KIDx1e3", "CLIPscore", "Rprec", "SSIM", "Div",
-           "AttrAcc", "ViewAcc", "TopCoverage", "FID_top", "RotLeak_top", "RotLeak_gap", "RotLeak_sym_gap"]
+           "AttrAcc", "AttrAcc_mentioned", "ViewAcc", "TopCoverage", "FID_top", "RotLeak_top", "RotLeak_gap", "RotLeak_sym_gap"]
 
 
 def collect(root):
     R = {}
     for f in glob.glob(str(Path(root) / "*" / "eval.json")):
-        m = re.match(r"(.+)_(nossl|la|disc|marg|cla|la_csa|disc_csa|cla_csa)_s(\d+)$", Path(f).parent.name)
+        m = re.match(r"(.+)_(nossl|la|disc|marg|cla|clan|la_csa|disc_csa|cla_csa)_s(\d+)$", Path(f).parent.name)
         if m:
             R.setdefault((m.group(1), m.group(2)), []).append(json.load(open(f)))
     return R

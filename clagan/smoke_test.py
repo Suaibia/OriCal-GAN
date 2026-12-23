@@ -27,7 +27,7 @@ def main():
     common = ["--dataset", "synth", "--encoder", "tfidf", "--cache-dir", str(cache), "--out-dir", str(out),
               "--imsize", "64", "--ngf", "16", "--ndf", "16", "--batch-size", "8", "--epochs", "1",
               "--max-iters", "3", "--sim-w", "0"]
-    for v in ["la", "cla", "cla_csa", "marg", "nossl", "la_csa", "disc", "disc_csa"]:
+    for v in ["la", "cla", "cla_csa", "marg", "clan", "nossl", "la_csa", "disc", "disc_csa"]:
         run(["clagan.train", "--variant", v] + common)
     for v in ["la", "cla_csa"]:                      # dihedral group D4 (K = 8)
         run(["clagan.train", "--variant", v, "--rotation", "d4"] + common)

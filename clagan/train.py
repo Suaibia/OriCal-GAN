@@ -6,6 +6,7 @@ variants
   cla_csa  + contrastive semantic alignment = full CLA-GAN (proposed)
   la_csa   LAP-GAN + CSA only (ablation)
   marg     rotation-marginalised generator realism, no rotation target (ablation)
+  clan     CLA with the outputs normalised over all 2K classes, as in the analysis (ablation)
   disc     Hou et al. (NeurIPS 2021) SSGAN-LA discrepancy generator loss (unbiased baseline)
   disc_csa disc + CSA (baseline)
   nossl    no rotation self-supervision, K=1 (ablation)
@@ -27,7 +28,7 @@ from .common import CachedT2I, get_device, rotate, save_grid, seed_all, to_model
 
 VARIANTS = {"la": ("hard", False), "cla": ("cla", False), "cla_csa": ("cla", True),
             "la_csa": ("hard", True), "marg": ("marg", False), "nossl": ("hard", False),
-            "disc": ("disc", False), "disc_csa": ("disc", True)}
+            "disc": ("disc", False), "disc_csa": ("disc", True), "clan": ("clan", False)}
 
 
 def run_name(dataset, variant, seed, rotation="rot90", imsize=None, tag=""):

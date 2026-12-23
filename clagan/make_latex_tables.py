@@ -12,10 +12,10 @@ from .aggregate import LOWER, collect
 NAME = {"nossl": "No self-supervision", "la": "LA (LAP-GAN-style)", "disc": "Hou et al. (2021)", "cla": "CLA (ours)",
         "la_csa": "LA + CSA", "cla_csa": "OriCal-GAN (ours)"}
 HEAD = {"FID": "FID", "KIDx1e3": r"KID$\times10^3$", "CLIPscore": "CLIP-S", "Rprec": "R-prec",
-        "RotLeak_sym_gap": r"Leak$_\mathrm{sym}$", "RotLeak_gap": "Leak", "AttrAcc": "AttrAcc",
+        "RotLeak_sym_gap": r"Leak$_\mathrm{sym}$", "RotLeak_gap": "Leak", "AttrAcc_mentioned": "AttrAcc",
         "TopCoverage": "TopCov", "RotLeak_top": r"Leak$_\mathrm{top}$", "Div": "Div"}
 DEC = {"FID": 1, "KIDx1e3": 1, "CLIPscore": 2, "Rprec": 3, "RotLeak_sym_gap": 3, "RotLeak_gap": 3,
-       "AttrAcc": 3, "TopCoverage": 3, "RotLeak_top": 3, "Div": 3}
+       "AttrAcc_mentioned": 3, "TopCoverage": 3, "RotLeak_top": 3, "Div": 3}
 
 
 def holm(ps):
@@ -104,15 +104,16 @@ def ablation_table(R, path):
     """Oxford-102, 64 px, K=4: what each part of CLA does, and CSA on top of each objective."""
     global NAME
     saved = NAME
-    NAME = {"la": "LA (hard target, Eq.~(\\ref{eq:hard}))", "marg": "LA-Marg (realism term of CLA only, no KL)",
-            "cla": "CLA (realism term + KL, Eq.~(\\ref{eq:cla}))", "disc": "Hou et al.\\ (2021)",
+    NAME = {"la": "LA (hard target, Eq.~(\\ref{eq:hard}))", "marg": "LA-Marg (implemented CLA without KL)",
+            "cla": "CLA (as trained, Eq.~(\\ref{eq:clabce}))",
+            "clan": "CLA (normalised loss, Eq.~(\\ref{eq:cla}))", "disc": "Hou et al.\\ (2021)",
             "la_csa": "LA + CSA", "disc_csa": "Hou et al.\\ + CSA", "cla_csa": "OriCal-GAN (CLA + CSA)"}
     mets = ["FID", "KIDx1e3", "CLIPscore", "Rprec", "RotLeak_gap", "RotLeak_sym_gap"]
     note = (r" Mean {\scriptsize$\pm$sd} over $n$ seeds; best mean in bold. $^{*}$: $p<0.05$ against LA (Welch $t$-test, "
             r"uncorrected); $^{\dagger}$: still significant after Holm correction over the models in that block.")
     table(R, [("flowers", "Oxford-102, 64\\,px, four rotations (K=4)")], mets,
-          r"Ablation on Oxford-102 at 64\,px with four rotations. LA-Marg keeps only the rotation-marginalised realism "
-          r"term of CLA and drops the KL term; the lower block adds CSA to each objective." + note,
+          r"Ablation on Oxford-102 at 64\,px with four rotations. LA-Marg is implemented CLA without the KL "
+          r"term; the lower block adds CSA to each objective." + note,
           "tab:ablation", path)
     # split into the two blocks (without and with CSA)
     t = Path(path).read_text(encoding="utf8").split("\n")
@@ -199,10 +200,10 @@ def main():
               ("flowers-srv", "Oxford-102, 64\\,px, 20 epochs, rerun on a second machine")], real,
           r"Control experiments: longer training, an independent rerun on different hardware and, on the second machine, a model without self-supervision (plain real/fake discriminator, $K=1$)." + note,
           "tab:controls", out / "controls.tex")
-    syn = ["FID", "CLIPscore", "Rprec", "AttrAcc", "TopCoverage", "RotLeak_top"]
+    syn = ["FID", "CLIPscore", "Rprec", "AttrAcc_mentioned", "TopCoverage", "RotLeak_top"]
     table(R, [("synth", "SymFlowers-T2I, machine A"), ("synth-srv", "SymFlowers-T2I, machine B")], syn,
-          r"Controlled SymFlowers-T2I benchmark (64\,px, 20 epochs). AttrAcc: attribute accuracy of attribute probes "
-          r"trained on real images; TopCov: share of top views among generated images whose caption asks for one; "
+          r"Controlled SymFlowers-T2I benchmark (64\,px, 20 epochs). AttrAcc: accuracy of attribute probes trained on real "
+          r"images, on the attributes that the caption mentions; TopCov: share of top views among generated images whose caption asks for one; "
           r"Leak$_\mathrm{top}$: rotation-probe accuracy on generated top views (real images: about 0.25)." + note,
           "tab:synth", out / "synth.tex")
     levene_table(R, out / "levene.tex")

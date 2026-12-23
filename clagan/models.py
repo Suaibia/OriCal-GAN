@@ -191,6 +191,7 @@ def gen_realism(logits, B, K, mode, q=None):
     disc : Hou et al. SSGAN-LA discrepancy  log s(z_fake,k) - log s(z_real,k)         [baseline]
     marg : -log sum_j sigma(z_(real,j))  + BCE(fake columns -> 0)                    [ablation]
     cla  : marg + KL( q || normalised real posterior of the fake )                   [proposed]
+    clan : -log of the real mass of the outputs normalised over all 2K classes + the same KL  [exact normalised CLA]
            With one-hot q the first two terms reduce to -log sigma(z_(real,k)), i.e. LAP-GAN's
            target term; CLA only drops LAP-GAN's push of the *other* real-rotation columns to zero,
            which is exactly the push that is wrong for rotation-symmetric images."""
@@ -205,6 +206,12 @@ def gen_realism(logits, B, K, mode, q=None):
         zr, zf = logits[r, 2 * k], logits[r, 2 * k + 1]
         return (-F.logsigmoid(zr) + F.logsigmoid(zf)).sum()
     pr = torch.sigmoid(logits[:, 0::2][:, :K])
+    if mode == "clan":
+        pf = torch.sigmoid(logits[:, 1::2][:, :K])
+        s = pr.sum(1).clamp_min(1e-8)
+        pn = (pr / s[:, None]).clamp_min(1e-8)
+        qc = q.clamp_min(1e-8)
+        return (-torch.log(s / (s + pf.sum(1))) + (q * (torch.log(qc) - torch.log(pn))).sum(1)).sum()
     p_real = pr.sum(1).clamp(1e-6, 1.0)
     loss = -torch.log(p_real)
     loss = loss + F.binary_cross_entropy_with_logits(logits[:, 1::2][:, :K], torch.zeros_like(pr),
